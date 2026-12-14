@@ -1,0 +1,17 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  review-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: judge
+        run: echo "review-gate ran on ${{ github.sha }} event=${{ github.event_name }} ref=${{ github.ref }}"
+  fetch-ref:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch the trail ref explicitly
+        run: |
+          B="${{ github.head_ref || github.ref_name }}"
+          git fetch origin "+refs/isdlc/trail/${B}:refs/isdlc/trail/${B}" && echo "fetched refs/isdlc/trail/${B}:" && git log --format='%h %s' "refs/isdlc/trail/${B}" || echo "no trail ref for ${B}"
